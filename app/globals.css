@@ -492,6 +492,24 @@ html[data-theme="dark"] .database-error-card > p:not(.database-error-eyebrow) { 
 .question-format-details summary { padding: 13px 15px; cursor: pointer; font-weight: 600; }
 .question-format-details pre { overflow-x: auto; padding: 0 15px 15px; margin: 0; color: #55574e; font-family: var(--font-geist-mono), Consolas, monospace; font-size: 10px; line-height: 1.7; }
 .question-form > .manager-submit { margin-top: 2px; }
+.question-form > .question-field { display: grid; gap: 8px; margin-bottom: 18px; }
+.question-form > .question-field label, .question-options legend { color: #55574e; font-size: 11px; font-weight: 600; }
+.question-form > .question-field input, .question-form > .question-field textarea, .question-option-row > input { width: 100%; padding: 11px 12px; border: 1px solid #e4e6df; border-radius: 7px; outline: none; background: #fff; color: #34362e; font: inherit; font-size: 12px; }
+.question-form > .question-field textarea { resize: vertical; line-height: 1.6; }
+.question-form > .question-field input:focus, .question-form > .question-field textarea:focus, .question-option-row > input:focus { border-color: #9eae84; box-shadow: 0 0 0 3px #91a47720; }
+.question-options { display: grid; gap: 10px; min-width: 0; padding: 0; margin: 0 0 18px; border: 0; }
+.question-options legend { margin-bottom: 10px; }
+.question-options legend span { margin-left: 5px; color: #92958a; font-size: 9px; font-weight: 400; }
+.question-option-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.question-option-row > label:first-child { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: #eef1e7; color: #6f7f57; font-size: 10px; font-weight: 700; }
+.question-option-row > input { min-width: 0; }
+.question-correct-choice { display: flex; align-items: center; gap: 5px; color: #72756a; font-size: 10px; white-space: nowrap; }
+.question-correct-choice input { accent-color: #728454; }
+.question-form > .question-field .field-hint { margin: 0; line-height: 1.6; }
+html[data-theme="dark"] .question-form > .question-field label, html[data-theme="dark"] .question-options legend { color: #d6d9cf; }
+html[data-theme="dark"] .question-form > .question-field input, html[data-theme="dark"] .question-form > .question-field textarea, html[data-theme="dark"] .question-option-row > input { border-color: #3b4137; background: #191d19; color: #eceee7; }
+html[data-theme="dark"] .question-option-row > label:first-child { background: #30392a; color: #bdcda3; }
+html[data-theme="dark"] .question-correct-choice { color: #a1a598; }
 html[data-theme="dark"] .question-field label, html[data-theme="dark"] .question-form > label { color: #d6d9cf; }
 html[data-theme="dark"] .question-field select, html[data-theme="dark"] .questions-json-input { border-color: #3b4137; background: #191d19; color: #eceee7; }
 html[data-theme="dark"] .question-target-note, html[data-theme="dark"] .question-format-details { border-color: #343a31; background: #20241f; }
