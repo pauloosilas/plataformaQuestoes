@@ -195,11 +195,27 @@ export default function Home({ disciplines, questionTopics }: { disciplines: Dis
 
     const currentQuestion = questionOrder[questionIndex] ?? questionIndex;
     const nextOrder = enabled
-      ? shuffledIndices(quiz.questions.length)
+      ? [currentQuestion, ...shuffledIndices(quiz.questions.length).filter((index) => index !== currentQuestion)]
       : quiz.questions.map((_, index) => index);
     setQuestionOrder(nextOrder);
-    const nextPosition = nextOrder.indexOf(currentQuestion);
-    setQuestionIndex(nextPosition >= 0 ? nextPosition : 0);
+    setQuestionIndex(enabled ? 0 : currentQuestion);
+  }
+
+  function advanceQuestion() {
+    if (!quiz) return;
+    if (randomMode) {
+      const nextQuestion = Math.floor(Math.random() * quiz.questions.length);
+      const nextOrder = [...questionOrder.slice(0, questionIndex + 1), nextQuestion];
+      setQuestionOrder(nextOrder);
+      setQuestionIndex(nextOrder.length - 1);
+      return;
+    }
+
+    if (questionIndex === quiz.questions.length - 1) {
+      closeQuiz();
+    } else {
+      setQuestionIndex(questionIndex + 1);
+    }
   }
 
   async function signOut() {
@@ -365,6 +381,7 @@ export default function Home({ disciplines, questionTopics }: { disciplines: Dis
               setAnswers((current) => ({ ...current, [originalIndex]: answer }));
             }}
             onQuestionChange={setQuestionIndex}
+            onNextQuestion={advanceQuestion}
             onRandomModeChange={changeRandomMode}
             onCloseQuiz={closeQuiz}
           />}
@@ -399,6 +416,7 @@ function DisciplinePage({
   onConfirmDelete,
   onSelectAnswer,
   onQuestionChange,
+  onNextQuestion,
   onRandomModeChange,
   onCloseQuiz,
 }: {
@@ -426,6 +444,7 @@ function DisciplinePage({
   onConfirmDelete: () => void;
   onSelectAnswer: (answer: number) => void;
   onQuestionChange: (index: number) => void;
+  onNextQuestion: () => void;
   onRandomModeChange: (enabled: boolean) => void;
   onCloseQuiz: () => void;
 }) {
@@ -435,7 +454,7 @@ function DisciplinePage({
   const selectedAnswer = answers[originalQuestionIndex];
   const answered = selectedAnswer !== undefined;
   const answeredCount = quiz ? quiz.questions.reduce((count, _, index) => count + (answers[index] !== undefined ? 1 : 0), 0) : 0;
-  const isLastQuestion = quiz ? questionIndex === quiz.questions.length - 1 : false;
+  const isLastQuestion = !randomMode && quiz ? questionIndex === quiz.questions.length - 1 : false;
 
   return (
     <section className="discipline-page">
@@ -451,7 +470,7 @@ function DisciplinePage({
       {!quizLoading && quiz && currentQuestion && <section className="question-session" aria-label={`Questões de ${quiz.title}`}>
         <div className="question-session-top"><button type="button" className="quiz-back-button" onClick={onCloseQuiz}>← <span>Voltar aos assuntos</span></button><span>{quiz.title}</span><button type="button" className="question-delete-button" onClick={onRemoveQuestion} disabled={deletingQuestion} aria-label="Remover questão atual">{deletingQuestion ? "Removendo..." : "× Remover questão"}</button></div>
         {questionDeleteError && <p className="question-delete-error" role="alert">{questionDeleteError}</p>}
-        <div className="question-progress-heading"><span>QUESTÃO {String(questionIndex + 1).padStart(2, "0")}</span><span>{answeredCount} de {quiz.questions.length} respondidas</span></div>
+        <div className="question-progress-heading"><span>{randomMode ? "MODO ALEATÓRIO" : `QUESTÃO ${String(questionIndex + 1).padStart(2, "0")}`}</span><span>{answeredCount} de {quiz.questions.length} respondidas</span></div>
         <div className="question-progress-track" role="progressbar" aria-label="Questões respondidas" aria-valuemin={0} aria-valuemax={quiz.questions.length} aria-valuenow={answeredCount}><span style={{ width: `${(answeredCount / quiz.questions.length) * 100}%` }} /></div>
         <article className="question-content">
           <div className="question-mode-row">
@@ -483,7 +502,7 @@ function DisciplinePage({
         </article>
         <div className="question-navigation">
           <button type="button" className="question-previous" onClick={() => onQuestionChange(questionIndex - 1)} disabled={questionIndex === 0}>← <span>Anterior</span></button>
-          <button type="button" className="question-next" onClick={() => isLastQuestion ? onCloseQuiz() : onQuestionChange(questionIndex + 1)}>
+          <button type="button" className="question-next" onClick={onNextQuestion}>
             <span>{isLastQuestion ? "Concluir" : "Próxima questão"}</span>{isLastQuestion ? "✓" : <Icon name="arrow" size={16} />}
           </button>
         </div>
