@@ -448,6 +448,7 @@ function DisciplinePage({
   onRandomModeChange: (enabled: boolean) => void;
   onCloseQuiz: () => void;
 }) {
+  const [questionNumberDraft, setQuestionNumberDraft] = useState(String(questionIndex + 1));
   const filteredTopics = topics.filter((topic) => topic.title.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
   const originalQuestionIndex = questionOrder[questionIndex] ?? questionIndex;
   const currentQuestion = quiz?.questions[originalQuestionIndex];
@@ -455,6 +456,21 @@ function DisciplinePage({
   const answered = selectedAnswer !== undefined;
   const answeredCount = quiz ? quiz.questions.reduce((count, _, index) => count + (answers[index] !== undefined ? 1 : 0), 0) : 0;
   const isLastQuestion = !randomMode && quiz ? questionIndex === quiz.questions.length - 1 : false;
+
+  useEffect(() => {
+    setQuestionNumberDraft(String(questionIndex + 1));
+  }, [questionIndex]);
+
+  function commitQuestionNumber() {
+    const requestedNumber = Number(questionNumberDraft);
+    if (!quiz || !Number.isInteger(requestedNumber) || requestedNumber < 1) {
+      setQuestionNumberDraft(String(questionIndex + 1));
+      return;
+    }
+    const boundedNumber = Math.min(requestedNumber, quiz.questions.length);
+    setQuestionNumberDraft(String(boundedNumber));
+    onQuestionChange(boundedNumber - 1);
+  }
 
   return (
     <section className="discipline-page">
@@ -506,6 +522,12 @@ function DisciplinePage({
             <span>{isLastQuestion ? "Concluir" : "Próxima questão"}</span>{isLastQuestion ? "✓" : <Icon name="arrow" size={16} />}
           </button>
         </div>
+        {!randomMode && <div className="question-jump-controls">
+          <label htmlFor="question-jump-slider">Ir para questão</label>
+          <input id="question-jump-slider" className="question-jump-slider" type="range" min={1} max={quiz.questions.length} step={1} value={questionIndex + 1} onChange={(event) => { const nextNumber = Number(event.target.value); setQuestionNumberDraft(String(nextNumber)); onQuestionChange(nextNumber - 1); }} aria-valuetext={`Questão ${questionIndex + 1} de ${quiz.questions.length}`} />
+          <input className="question-jump-number" type="number" min={1} max={quiz.questions.length} step={1} value={questionNumberDraft} onChange={(event) => setQuestionNumberDraft(event.target.value)} onBlur={commitQuestionNumber} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitQuestionNumber(); event.currentTarget.blur(); } }} aria-label={`Número da questão, de 1 a ${quiz.questions.length}`} />
+          <span>de {quiz.questions.length}</span>
+        </div>}
       </section>}
 
       {!quizLoading && !quizError && !quiz && filteredTopics.length > 0 ? <div className="topic-grid">
