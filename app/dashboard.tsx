@@ -522,6 +522,7 @@ function DisciplinePage({
             <span>{isLastQuestion ? "Concluir" : "Próxima questão"}</span>{isLastQuestion ? "✓" : <Icon name="arrow" size={16} />}
           </button>
         </div>
+        <br/>
         {!randomMode && <div className="question-jump-controls">
           <label htmlFor="question-jump-slider">Ir para questão</label>
           <input id="question-jump-slider" className="question-jump-slider" type="range" min={1} max={quiz.questions.length} step={1} value={questionIndex + 1} onChange={(event) => { const nextNumber = Number(event.target.value); setQuestionNumberDraft(String(nextNumber)); onQuestionChange(nextNumber - 1); }} aria-valuetext={`Questão ${questionIndex + 1} de ${quiz.questions.length}`} />
