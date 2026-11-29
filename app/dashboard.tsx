@@ -319,10 +319,7 @@ export default function Home({ disciplines, questionTopics }: { disciplines: Dis
           <Link className="nav-item manage-nav-item manage-questions-nav-item" href="/questoes/cadastrar" onClick={() => setMobileOpen(false)}><span className="nav-icon manage-nav-icon">↥</span><span>Cadastrar questões</span></Link>
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="focus-card"><div className="focus-icon"><Icon name="sparkle" size={17} /></div><strong>Um passo de cada vez</strong><p>Pequenos estudos, grandes conquistas.</p><div className="focus-progress"><span /></div><small>Seu ritmo, seu caminho.</small></div>
-          <div className="profile"><div className="avatar">P</div><div className="profile-copy"><strong>Meu espaço</strong><span>Estudante</span></div><button className="sign-out" onClick={signOut}>Sair</button></div>
-        </div>
+    
       </aside>
 
       <main className="main-panel">
